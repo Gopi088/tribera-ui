@@ -1,0 +1,44 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "email": "gopal@test.com",
+      "password": "123456"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "1",
+      "userId": 1,
+      "name": "Gopal",
+      "phone": "9876543210",
+      "skills": [
+        "React",
+        "Node.js"
+      ],
+      "github": "https://github.com/gopal",
+      "linkedin": "https://linkedin.com/in/gopal"
+    },
+    {
+      "id": "cc86",
+      "name": "gopi",
+      "phone": "9887270348",
+      "skills": [
+        "Full Stack"
+      ],
+      "github": "",
+      "linkedin": ""
+    },
+    {
+      "id": "3cc0",
+      "name": "man",
+      "phone": "3487532131",
+      "skills": [
+        "Python"
+      ],
+      "github": "",
+      "linkedin": ""
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

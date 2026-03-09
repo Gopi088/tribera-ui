@@ -1,129 +1,157 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../services/api";
 import AuthLayout from "../components/AuthLayout";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
 
-  const [name,setName] = useState("")
+  const navigate = useNavigate()
+
   const [email,setEmail] = useState("")
-  const [mobile,setMobile] = useState("")
   const [password,setPassword] = useState("")
-  const [message,setMessage] = useState("")
+  const [confirmPassword,setConfirmPassword] = useState("")
+  const [loading,setLoading] = useState(false)
+
+  const [showPassword,setShowPassword] = useState(false)
+  const [showConfirmPassword,setShowConfirmPassword] = useState(false)
 
   const handleRegister = async (e:React.FormEvent) => {
 
     e.preventDefault()
 
-    try {
+    if(password !== confirmPassword){
+      alert("Passwords do not match")
+      return
+    }
+
+    setLoading(true)
+
+    try{
 
       await createUserWithEmailAndPassword(auth,email,password)
 
-      setMessage("Registration successful. You can now login.")
+      alert("Account created successfully")
 
-      // clear form
-      setName("")
-      setEmail("")
-      setMobile("")
-      setPassword("")
+      navigate("/")
 
-    } catch {
+    }catch(error:any){
 
-      setMessage("Registration failed. Try another email.")
+      console.error(error)
+
+      if(error.code === "auth/email-already-in-use"){
+        alert("Email already exists")
+      }
+
+      else if(error.code === "auth/invalid-email"){
+        alert("Invalid email format")
+      }
+
+      else if(error.code === "auth/weak-password"){
+        alert("Password must be at least 6 characters")
+      }
+
+      else{
+        alert("Registration failed")
+      }
 
     }
+
+    setLoading(false)
 
   }
 
   return (
+
     <AuthLayout>
 
-      <div className="bg-white p-8 rounded-xl shadow-md w-96">
+      <form
+        onSubmit={handleRegister}
+        className="bg-white p-8 rounded-xl shadow-md w-96"
+      >
 
-        {message ? (
+        <h2 className="text-2xl font-bold mb-6 text-center">
+          Create Account
+        </h2>
 
-          <div className="text-center">
+        <input
+          required
+          type="email"
+          placeholder="Email"
+          className="w-full mb-4 p-3 border rounded-lg"
+          value={email}
+          onChange={(e)=>setEmail(e.target.value)}
+        />
 
-            <h2 className="text-xl font-bold mb-4">
-              {message}
-            </h2>
+        {/* Password Field */}
 
-            <Link
-              to="/"
-              className="text-[#da0007]"
-            >
-              Go to Login
-            </Link>
+        <div className="relative mb-4">
 
-          </div>
+          <input
+            required
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            className="w-full p-3 border rounded-lg pr-10"
+            value={password}
+            onChange={(e)=>setPassword(e.target.value)}
+          />
 
-        ) : (
+          <span
+            className="absolute right-3 top-3 cursor-pointer text-gray-500"
+            onClick={()=>setShowPassword(!showPassword)}
+          >
+            {showPassword ? <FaEyeSlash/> : <FaEye/>}
+          </span>
 
-          <form onSubmit={handleRegister}>
+        </div>
 
-            <h2 className="text-2xl font-bold mb-6 text-center">
-              Create Account
-            </h2>
+        {/* Confirm Password Field */}
 
-            <input
-              required
-              placeholder="Full Name"
-              className="w-full mb-3 p-3 border rounded-lg"
-              value={name}
-              onChange={(e)=>setName(e.target.value)}
-            />
+        <div className="relative mb-4">
 
-            <input
-              required
-              placeholder="Email"
-              className="w-full mb-3 p-3 border rounded-lg"
-              value={email}
-              onChange={(e)=>setEmail(e.target.value)}
-            />
+          <input
+            required
+            type={showConfirmPassword ? "text" : "password"}
+            placeholder="Confirm Password"
+            className="w-full p-3 border rounded-lg pr-10"
+            value={confirmPassword}
+            onChange={(e)=>setConfirmPassword(e.target.value)}
+          />
 
-            <input
-              required
-              placeholder="Mobile Number"
-              className="w-full mb-3 p-3 border rounded-lg"
-              value={mobile}
-              onChange={(e)=>setMobile(e.target.value)}
-            />
+          <span
+            className="absolute right-3 top-3 cursor-pointer text-gray-500"
+            onClick={()=>setShowConfirmPassword(!showConfirmPassword)}
+          >
+            {showConfirmPassword ? <FaEyeSlash/> : <FaEye/>}
+          </span>
 
-            <input
-              required
-              type="password"
-              placeholder="Password"
-              className="w-full mb-4 p-3 border rounded-lg"
-              value={password}
-              onChange={(e)=>setPassword(e.target.value)}
-            />
+        </div>
 
-            <button
-              type="submit"
-              className="w-full bg-[#da0007] text-white p-3 rounded-lg"
-            >
-              Register
-            </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-[#da0007] text-white p-3 rounded-lg"
+        >
+          {loading ? "Creating..." : "Register"}
+        </button>
 
-            <p className="text-center mt-4 text-sm">
+        <div className="text-center mt-4 text-sm">
 
-              Already have an account?
+          Already have an account?
 
-              <Link to="/" className="ml-1 text-[#da0007]">
-                Login
-              </Link>
+          <Link to="/" className="ml-1 text-indigo-600">
+            Login
+          </Link>
 
-            </p>
+        </div>
 
-          </form>
-
-        )}
-
-      </div>
+      </form>
 
     </AuthLayout>
-  );
-};
 
-export default Register;
+  )
+
+}
+
+export default Register

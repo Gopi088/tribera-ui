@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword,  } from "firebase/auth";
 import { auth } from "../services/api";
 import AuthLayout from "../components/AuthLayout";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -16,51 +16,37 @@ const Login = () => {
 
   const handleLogin = async (e:React.FormEvent) => {
 
-    e.preventDefault();
-    setLoading(true);
+  e.preventDefault()
 
-    try {
+  setLoading(true)
 
-      await signInWithEmailAndPassword(auth,email,password);
+  try{
 
-      alert("Login successful");
+    await signInWithEmailAndPassword(auth,email,password)
 
-      navigate("/profile");
+    alert("Login successful")
 
-    } catch (error:any) {
+    navigate("/profile")
 
-      try {
+  }catch(error:any){
 
-        await createUserWithEmailAndPassword(auth,email,password);
-
-        alert("Account created and logged in");
-
-        navigate("/profile");
-
-      } catch (createError:any) {
-
-        console.error(createError);
-
-        if(createError.code === "auth/wrong-password"){
-          alert("Incorrect password");
-        }
-        else if(createError.code === "auth/invalid-email"){
-          alert("Invalid email format");
-        }
-        else if(createError.code === "auth/weak-password"){
-          alert("Password must be at least 6 characters");
-        }
-        else{
-          alert("Login failed. Please try again.");
-        }
-
-      }
-
+    if(error.code === "auth/user-not-found"){
+      alert("Account not found. Please register first.")
     }
 
-    setLoading(false);
+    else if(error.code === "auth/wrong-password"){
+      alert("Incorrect password")
+    }
+
+    else{
+      alert("Login failed. Please try again.")
+    }
 
   }
+
+  setLoading(false)
+
+}
 
   return (
 

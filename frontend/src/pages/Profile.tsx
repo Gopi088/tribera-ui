@@ -1,181 +1,286 @@
-import { useState } from "react";
-import { signOut } from "firebase/auth";
-import { auth } from "../services/api";
-import { useNavigate } from "react-router-dom";
-
-const skillOptions = [
-  "React",
-  "Node.js",
-  "Java",
-  "Python",
-  "Full Stack",
-  "AWS",
-  "Docker"
-];
+import { useState } from "react"
+import { signOut } from "firebase/auth"
+import { auth } from "../services/api"
+import { useNavigate } from "react-router-dom"
 
 const Profile = () => {
 
 const navigate = useNavigate()
 
-const [name,setName] = useState("")
-const [phone,setPhone] = useState("")
-const [skills,setSkills] = useState<string[]>([])
-const [github,setGithub] = useState("")
-const [linkedin,setLinkedin] = useState("")
-const [saved,setSaved] = useState(false)
+const [profileImage,setProfileImage] = useState<string | null>(null)
 
 const handleLogout = async () => {
 
   await signOut(auth)
-
   navigate("/")
 
 }
 
-const handleSkillChange = (skill:string) => {
+const handleImageUpload = (e:any) => {
 
-  if(skills.includes(skill)){
-    setSkills(skills.filter(s => s !== skill))
-  } else {
-    setSkills([...skills,skill])
+  const file = e.target.files[0]
+
+  if(file){
+    const url = URL.createObjectURL(file)
+    setProfileImage(url)
   }
 
-}
-
-const handleSave = (e:React.FormEvent) => {
-
-  e.preventDefault()
-
-  const phoneRegex = /^[0-9]{10}$/
-
-  if(!name){
-    alert("Name is required")
-    return
-  }
-
-  if(!phoneRegex.test(phone)){
-    alert("Enter valid 10 digit phone number")
-    return
-  }
-
-  if(skills.length === 0){
-    alert("Please select at least one skill")
-    return
-  }
-
-  setSaved(true)
-
-}
-
-const handleEdit = () => {
-  setSaved(false)
 }
 
 return (
 
-<div className="min-h-screen flex justify-center items-center bg-gray-100">
+<div className="flex min-h-screen bg-gray-100">
 
-<div className="bg-white p-8 rounded-xl shadow-md w-[500px]">
+{/* SIDEBAR */}
 
-<h2 className="text-2xl font-bold mb-6">
-Candidate Profile
+<div className="w-64 bg-white shadow-md p-6 flex flex-col justify-between">
+
+<div>
+
+<h2 className="text-xl font-bold text-red-600 mb-10">
+CareerHub
 </h2>
 
-<p className="text-sm mb-4 text-gray-500">
-Logged in as: {auth.currentUser?.email}
-</p>
+<ul className="space-y-5 text-gray-700">
 
-{saved ? (
-
-<>
-<h3 className="font-semibold mb-3">Profile Details</h3>
-
-<p><b>Name:</b> {name}</p>
-<p><b>Phone:</b> {phone}</p>
-<p><b>Skills:</b> {skills.join(", ")}</p>
-<p><b>Github:</b> {github}</p>
-<p><b>LinkedIn:</b> {linkedin}</p>
-
-<button
-onClick={handleEdit}
-className="w-full mt-4 bg-[#da0007] text-white p-3 rounded"
+<li
+onClick={()=>navigate("/dashboard")}
+className="cursor-pointer hover:text-red-500"
 >
-Edit Profile
-</button>
+Dashboard
+</li>
 
-<button
-onClick={handleLogout}
-className="w-full mt-3 bg-gray-700 text-white p-3 rounded"
+<li
+onClick={()=>navigate("/jobs")}
+className="cursor-pointer hover:text-red-500"
 >
-Logout
-</button>
+Jobs
+</li>
 
-</>
+<li
+onClick={()=>navigate("/companies")}
+className="cursor-pointer hover:text-red-500"
+>
+Companies
+</li>
 
-) : (
+<li
+onClick={()=>navigate("/resume")}
+className="cursor-pointer hover:text-red-500"
+>
+Resume
+</li>
 
-<form onSubmit={handleSave}>
+<li
+onClick={()=>navigate("/applications")}
+className="cursor-pointer hover:text-red-500"
+>
+Applications
+</li>
 
-<input
-required
-placeholder="Full Name"
-className="w-full mb-3 p-3 border rounded"
-value={name}
-onChange={(e)=>setName(e.target.value)}
-/>
-
-<input
-required
-placeholder="Phone Number"
-className="w-full mb-3 p-3 border rounded"
-value={phone}
-onChange={(e)=>setPhone(e.target.value)}
-/>
-
-<p className="font-medium mb-2">Select Skills</p>
-
-<div className="grid grid-cols-2 gap-2 mb-3">
-
-{skillOptions.map((skill)=>(
-<label key={skill} className="flex items-center gap-2">
-
-<input
-type="checkbox"
-checked={skills.includes(skill)}
-onChange={()=>handleSkillChange(skill)}
-/>
-
-{skill}
-
-</label>
-))}
+</ul>
 
 </div>
 
-<input
-placeholder="Github Link"
-className="w-full mb-3 p-3 border rounded"
-value={github}
-onChange={(e)=>setGithub(e.target.value)}
+{/* ACCOUNT SECTION */}
+
+<div>
+
+<p className="text-gray-400 text-sm mb-4">
+Account
+</p>
+
+<ul className="space-y-4 text-gray-700">
+
+<li
+onClick={()=>navigate("/profile")}
+className="cursor-pointer hover:text-red-500"
+>
+Profile
+</li>
+
+<li
+onClick={()=>navigate("/settings")}
+className="cursor-pointer hover:text-red-500"
+>
+Settings
+</li>
+
+<li
+onClick={handleLogout}
+className="cursor-pointer hover:text-red-500"
+>
+Sign out
+</li>
+
+</ul>
+
+</div>
+
+</div>
+
+{/* MAIN CONTENT */}
+
+<div className="flex-1 p-10">
+
+{/* HEADER */}
+
+<div className="flex justify-between items-center mb-8">
+
+<div>
+
+<h1 className="text-2xl font-bold">
+Welcome back
+</h1>
+
+<p className="text-gray-500">
+Manage your profile and track job applications
+</p>
+
+</div>
+
+{/* PROFILE PHOTO */}
+
+<div className="relative">
+
+<img
+src={
+profileImage
+? profileImage
+: "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+}
+className="w-12 h-12 rounded-full"
 />
 
+<label className="absolute bottom-0 right-0 bg-red-500 text-white w-5 h-5 text-xs rounded-full flex items-center justify-center cursor-pointer">
+
++
+
 <input
-placeholder="LinkedIn Link"
-className="w-full mb-4 p-3 border rounded"
-value={linkedin}
-onChange={(e)=>setLinkedin(e.target.value)}
+type="file"
+accept="image/*"
+onChange={handleImageUpload}
+className="hidden"
 />
+
+</label>
+
+</div>
+
+</div>
+
+{/* STATS */}
+
+<div className="grid grid-cols-3 gap-6 mb-8">
+
+<div className="bg-white p-6 rounded-xl shadow">
+
+<p className="text-gray-400 text-sm">
+Applications
+</p>
+
+<h2 className="text-2xl font-bold">
+0
+</h2>
+
+</div>
+
+<div className="bg-white p-6 rounded-xl shadow">
+
+<p className="text-gray-400 text-sm">
+Profile Views
+</p>
+
+<h2 className="text-2xl font-bold">
+0
+</h2>
+
+</div>
+
+<div className="bg-white p-6 rounded-xl shadow">
+
+<p className="text-gray-400 text-sm">
+Job Matches
+</p>
+
+<h2 className="text-2xl font-bold">
+0
+</h2>
+
+</div>
+
+</div>
+
+{/* QUICK ACTIONS */}
+
+<div className="bg-white rounded-xl shadow p-6">
+
+<h3 className="font-semibold mb-4">
+Quick Actions
+</h3>
+
+<div className="grid grid-cols-3 gap-4">
+
+<div className="border p-4 rounded-lg">
+
+<h4 className="font-semibold">
+Complete Profile
+</h4>
+
+<p className="text-sm text-gray-500">
+Add your skills and experience
+</p>
 
 <button
-type="submit"
-className="w-full bg-red-500 text-white p-3 rounded"
+onClick={()=>navigate("/profile")}
+className="text-red-500 mt-2 text-sm"
 >
-Save Profile
+Open
 </button>
 
-</form>
+</div>
 
-)}
+<div className="border p-4 rounded-lg">
+
+<h4 className="font-semibold">
+Upload Resume
+</h4>
+
+<p className="text-sm text-gray-500">
+Upload resume for recruiters
+</p>
+
+<button
+onClick={()=>navigate("/resume")}
+className="text-red-500 mt-2 text-sm"
+>
+Upload
+</button>
+
+</div>
+
+<div className="border p-4 rounded-lg">
+
+<h4 className="font-semibold">
+Find Jobs
+</h4>
+
+<p className="text-sm text-gray-500">
+Explore recommended jobs
+</p>
+
+<button
+onClick={()=>navigate("/jobs")}
+className="text-red-500 mt-2 text-sm"
+>
+Browse
+</button>
+
+</div>
+
+</div>
+
+</div>
 
 </div>
 
